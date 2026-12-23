@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Food ranks</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2b1206">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Food ranks">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Titan+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0f0a);--ink:light-dark(#2b1206,#fff3e6);--soft:light-dark(#7a5a4a,#c9a894);--line:light-dark(#eadfd8,#3d261c);--lift:light-dark(#fff,#342017);--field:#ffbe0b;--on:#2b1206}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid #2f7bff;outline-offset:2px}
+h1,h2,.tile b,.n{font-family:"Titan One",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}
+.bar{position:sticky;top:0;z-index:5;background:var(--field);color:var(--on);display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) max(12px,calc(50% - 348px)) 8px}
+.bar h1{flex:1;font-size:32px;overflow-wrap:anywhere}
+.ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.plus{background:var(--on);color:var(--field)}
+main{max-width:720px;margin:auto}
+.tile{display:flex;align-items:center;width:100%;min-height:184px;padding:20px 16px 20px 20px;gap:12px;text-align:left;background:var(--field);color:var(--on)}
+.tile span{flex:1;display:grid;gap:8px;overflow-wrap:anywhere}.tile b{font-size:40px}
+.tile svg{width:42%;max-width:220px;flex:none}
+.hero{background:var(--field);color:var(--on)}
+.hero div{max-width:720px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 20px 18px}
+.hero p{margin:0;font-weight:600;font-size:18px}.hero svg{width:44%;max-width:210px;flex:none}
+section{padding:24px 0 0}
+section>h2{font-size:24px;padding:0 20px 10px}
+ol{overflow-x:clip;list-style:none;margin:0;padding:0;min-height:8px}
+li{display:flex;align-items:center;min-height:56px;border-bottom:1px solid var(--line);padding-left:20px}
+#cat li{position:relative;touch-action:pan-y}
+#cat li.sw::before{content:"Remove";position:absolute;top:0;bottom:0;right:100%;width:100vw;display:flex;align-items:center;justify-content:flex-end;padding-right:20px;background:#8f1322;color:#fff;font-weight:700}
+#cat li.sw.go::before{background:#d9102f}
+#cat li.back{transition:transform .18s}
+@media(prefers-reduced-motion:reduce){#cat li.back{transition:none}}
+#askText{margin:0 0 16px;color:var(--soft)}#ask .btn+.btn{margin-top:10px}.btn.r{background:#d9102f;color:#fff}
+#ask h2{overflow-wrap:anywhere}
+.name{flex:1;text-align:left;padding:12px 8px 12px 0;min-height:56px;font-weight:600;overflow-wrap:anywhere}
+.n{width:44px;flex:none;font-size:22px}
+#ranked li:first-child:not(.gap):not(.src){background:var(--field);color:var(--on);min-height:80px;border:0}
+#ranked li:first-child:not(.gap):not(.src) .name{font-size:24px;font-weight:700}
+#ranked li:first-child:not(.gap):not(.src) .n{font-size:40px}
+.grip{width:60px;height:56px;flex:none;display:grid;place-items:center;touch-action:none;cursor:grab;opacity:.6;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.grip svg{width:24px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;pointer-events:none}
+li.src{min-height:0;height:0;overflow:hidden;border:0;opacity:0}
+li.gap{border:2px dashed var(--soft);border-radius:12px;margin:4px 12px;padding-left:14px;min-height:52px;color:var(--soft);font-weight:600}
+.ghost{position:fixed;left:0;right:0;z-index:20;pointer-events:none;max-width:696px;margin:0 auto;width:calc(100% - 24px);background:var(--lift);color:var(--ink);border:0;border-radius:14px;box-shadow:0 10px 30px #0006}
+.drag,.drag *{-webkit-user-select:none;user-select:none;cursor:grabbing}
+.empty{margin:0 12px;padding:22px 16px;border:2px dashed var(--line);border-radius:14px;color:var(--soft);text-align:center}
+.find{display:block;width:calc(100% - 40px);margin:0 20px 10px}
+input{height:48px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);width:100%;font-size:17px}
+input::placeholder{color:var(--soft);opacity:1}
+.foot{display:block;margin:28px auto calc(60px + env(safe-area-inset-bottom));min-height:44px;padding:0 16px;color:var(--soft);text-decoration:underline}
+dialog{border:0;border-radius:20px;background:var(--lift);color:var(--ink);width:min(420px,calc(100% - 32px));margin:12vh auto auto;padding:20px}
+dialog::backdrop{background:#0009}
+dialog h2{font-size:24px;margin-bottom:14px}
+dialog form{display:grid;gap:10px}
+.btn{min-height:48px;border-radius:12px;font-weight:700;background:var(--ink);color:var(--lift);width:100%}
+.btn.q{background:none;color:var(--ink);border:2px solid var(--line)}.btn.d{background:none;color:light-dark(#b3001e,#ff8d8d)}
+#msg{margin:0;color:light-dark(#b3001e,#ff8d8d);font-weight:600}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));max-width:420px;margin:auto;background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:12px;font-weight:600;z-index:30}
+#tip{margin:16px;padding:14px 16px;border-radius:14px;background:#6cc5ff;color:#06223a}#tip b{display:block}
+#off{text-align:center;color:var(--soft);margin:24px 20px 0}#home+div .foot{margin-top:4px}
+textarea{width:100%;height:120px;font:16px/1.4 Figtree,system-ui,sans-serif;color:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);resize:none}
+#bk .btn{margin-top:10px}#bk p{margin:0 0 12px;color:var(--soft)}#bk #bmsg{margin:10px 0 0;color:var(--ink);font-weight:600}
+#state{padding:28px 20px;color:var(--soft);margin:0}
+</style></head><body>
+<header class="bar"><button class="ic" id="back" aria-label="All foods"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1 id="title">Food ranks</h1><button class="ic plus" id="plus" aria-label="Add"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></header>
+<p id="state" role="status">Loading your lists…</p>
+<main id="home" hidden></main>
+<div id="homeFoot" hidden><div id="tip" hidden><b>Add this to your Home Screen before you start ranking</b>Tap Share, then Add to Home Screen. The Home Screen app keeps its own list, so rankings made here in the browser don’t carry over.</div>
+<p id="off" role="status">Getting ready for offline use…</p><button class="foot" id="backup">Back up or restore</button></div>
+<div id="cat" hidden>
+<div class="hero"><div><p id="count"></p><span id="art" style="display:contents"></span></div></div>
+<main>
+<section><h2>Ranked</h2><ol id="ranked"></ol><p class="empty" id="none">Tried one? Drag it here by its handle.</p></section>
+<section id="trySec"><h2>Yet to try</h2><input class="find" id="find" type="search" placeholder="Find a place" aria-label="Find a place to try" autocomplete="off"><ol id="todo"></ol><p class="empty" id="noTodo"></p></section>
+<button class="foot" id="editCat">Rename this list</button>
+</main></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="form"><h2 id="dt"></h2><input id="nm" aria-label="Name" maxlength="80" autocomplete="off" autocapitalize="words"><p id="msg" role="alert" hidden></p><button class="btn" id="save"></button><button class="btn q" type="button" id="move"></button><button class="btn d" type="button" id="del"></button><button class="btn q" type="button" id="close">Close</button></form></dialog>
+<dialog id="ask" aria-labelledby="askTitle"><h2 id="askTitle"></h2><p id="askText"></p><button class="btn r" id="yes">Remove</button><button class="btn q" id="no">Keep it</button></dialog>
+<dialog id="bk" aria-labelledby="bkT"><h2 id="bkT">Back up or restore</h2><p>Your lists are saved only on this phone. Copy a backup and keep it in Notes.</p><button class="btn" id="copy">Copy backup</button><p style="margin-top:20px">To restore, paste a backup here. It replaces every list in the app.</p><textarea id="paste" aria-label="Paste a backup" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><button class="btn q" id="restore">Restore</button><button class="btn q" id="bkClose">Close</button><p id="bmsg" role="status"></p></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const GRIP='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+const FIELDS=[['#ffbe0b','#2b1206'],['#d9102f','#ffffff'],['#ff8a3d','#2b1206'],['#ff9ebb','#3a0a1c'],['#6cc5ff','#06223a']];
+const ART={
+burgers:'<svg viewBox="0 0 200 150" aria-hidden="true"><path d="M22 62C22 24 58 8 100 8s78 16 78 54z" fill="#d97b2b"/><path d="M36 46c6-18 26-28 48-30" fill="none" stroke="#f3a85c" stroke-width="6" stroke-linecap="round"/><g fill="#fff0cf"><ellipse cx="92" cy="32" rx="6" ry="3.5"/><ellipse cx="122" cy="25" rx="6" ry="3.5"/><ellipse cx="146" cy="42" rx="6" ry="3.5"/><ellipse cx="68" cy="46" rx="6" ry="3.5"/><ellipse cx="114" cy="48" rx="6" ry="3.5"/></g><path d="M14 66q14-10 28 0t29 0 29 0 29 0 29 0 28 0v10H14z" fill="#4f9d2f"/><rect x="20" y="74" width="160" height="11" rx="5" fill="#d9102f"/><rect x="16" y="85" width="168" height="24" rx="12" fill="#5a2a17"/><path d="M24 84h152l-26 6-16 18-18-18z" fill="#fff06a"/><path d="M22 112h156v8c0 14-10 22-24 22H46c-14 0-24-8-24-22z" fill="#d97b2b"/></svg>',
+pizza:'<svg viewBox="0 0 200 150" aria-hidden="true"><path d="M20 34 104 146 184 34z" fill="#ffc93c"/><path d="M44 50v28q0 7 6 7t6-7V62M132 76v28q0 7 6 7t6-7V60" fill="#ffc93c"/><path d="M12 32C50 0 152 0 190 32c5 12-6 20-16 14C132 22 72 22 28 46 18 50 8 42 12 32z" fill="#c9702a"/><g fill="#8f1322"><circle cx="78" cy="58" r="14"/><circle cx="128" cy="56" r="13"/><circle cx="104" cy="96" r="14"/></g><g fill="#2f7a35"><ellipse cx="102" cy="42" rx="10" ry="5"/><ellipse cx="86" cy="82" rx="8" ry="4" transform="rotate(40 86 82)"/></g></svg>',
+other:'<svg viewBox="0 0 200 150" aria-hidden="true"><path d="M70 40q-12-14 0-28M100 36q-12-14 0-28M130 40q-12-14 0-28" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><ellipse cx="100" cy="66" rx="84" ry="16" fill="#5a2a17"/><path d="M12 66h176c0 40-34 66-60 70H72C46 132 12 106 12 66z" fill="#fff"/><path d="M22 92q78 22 156 0" fill="none" stroke="#d9102f" stroke-width="7"/></svg>'};
+let db=null,cats=[],places=[],raw=[],loaded={},cur=null,drag=null,sw=null,swiped=0,asking=null,mode=null,tt;
+const byPos=(a,b)=>a.pos-b.pos||(a.id<b.id?-1:1);
+const list=t=>places.filter(p=>p.cat===cur&&p.tried===t).sort(byPos);
+const look=c=>FIELDS[Math.max(0,cats.indexOf(c))%FIELDS.length];
+const art=c=>ART[c.id]||ART.other;
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4000)}
+function fail(){places=raw.map(p=>({...p}));render();toast('That didn’t save. Your phone may be out of storage.')}
+
+function posAt(l,i){const a=l[i-1]?.pos,b=l[i]?.pos;return a!=null&&b!=null?(a+b)/2:a!=null?a+1:b!=null?b-1:0}
+const queue={};
+function write(id,fn){const run=()=>fn(db.doc('places/'+id));return queue[id]=(queue[id]||Promise.resolve()).catch(()=>{}).then(run)}
+async function put(id,tried,i){
+  const p=places.find(x=>x.id===id);if(!p)return;
+  const l=list(tried).filter(x=>x.id!==id);let pos=posAt(l,i),ch=[p];
+  if(l.some(x=>x.pos===pos)){l.splice(i,0,p);l.forEach((x,k)=>x.pos=k);ch=l;pos=i}
+  p.tried=tried;p.pos=pos;render();
+  try{for(const x of ch){const d={tried:x.tried,pos:x.pos};await write(x.id,r=>r.update(d))}}catch(e){fail()}
+}
+
+function render(){
+  if(drag||sw?.on||!loaded.cats||!loaded.places)return;
+  $('state').hidden=true;
+  const h=location.hash.slice(1),c=cats.find(x=>'list-'+x.id===h);cur=c?c.id:null;
+  $('home').hidden=$('homeFoot').hidden=!!c;$('cat').hidden=!c;$('back').hidden=!c;
+  $('title').textContent=c?c.name:'Food ranks';$('plus').ariaLabel=c?'Add a place':'Add a food';
+  const f=c?look(c):['#2b1206','#ffbe0b'];
+  document.documentElement.style.setProperty('--field',f[0]);document.documentElement.style.setProperty('--on',f[1]);
+  document.querySelector('meta[name=theme-color]').content=f[0];
+  if(!c){
+    $('home').innerHTML=cats.map(x=>{const m=places.filter(p=>p.cat===x.id),r=m.filter(p=>p.tried).sort(byPos),[a,b]=look(x);
+      return `<button class="tile" data-c="${esc(x.id)}" style="--field:${a};--on:${b}"><span><b>${esc(x.name)}</b>${r[0]?`<strong>No. 1: ${esc(r[0].name)}</strong>`:''}<i style="font-style:normal">${r.length} ranked, ${m.length-r.length} to try</i></span>${art(x)}</button>`}).join('')||'<p class="empty" style="margin-top:20px">No foods yet. Tap + to add one.</p>';
+    return}
+  const r=list(true),t=list(false),q=$('find').value.trim().toLowerCase(),s=t.filter(p=>p.name.toLowerCase().includes(q));
+  $('count').textContent=`${r.length} ranked, ${t.length} to try`;$('art').innerHTML=art(c);
+  const row=(p,i)=>`<li data-id="${esc(p.id)}">${i==null?'':`<span class="n">${i+1}</span>`}<button class="name">${esc(p.name)}</button><span class="grip" role="button" tabindex="0" aria-label="Move ${esc(p.name)}. Drag, or use the up and down arrow keys">${GRIP}</span></li>`;
+  $('ranked').innerHTML=r.map((p,i)=>row(p,i)).join('');$('todo').innerHTML=s.map(p=>row(p)).join('');
+  $('none').hidden=r.length>0;$('find').hidden=t.length<8&&!q;
+  $('noTodo').hidden=s.length>0;$('noTodo').textContent=q?'No match in this list.':'Nothing here. Tap + to add a place.';
+}
+
+/* drag */
+function start(e){
+  const g=e.target.closest('.grip');if(!g||drag||e.button>0)return;
+  e.preventDefault();
+  const li=g.closest('li'),b=li.getBoundingClientRect(),gap=document.createElement('li'),ghost=document.createElement('div');
+  const p=places.find(x=>x.id===li.dataset.id);if(!p)return;
+  gap.className='gap';ghost.className='ghost';
+  ghost.innerHTML=`<li style="border:0"><span class="name">${esc(p.name)}</span><span class="grip">${GRIP}</span></li>`;
+  drag={id:p.id,li,gap,ghost,y:e.clientY,off:Math.min(e.clientY-b.top,50),pid:e.pointerId};
+  li.after(gap);li.classList.add('src');document.body.append(ghost);document.body.classList.add('drag');
+  place();drag.raf=requestAnimationFrame(tick);
+}
+function place(){
+  const d=drag;d.ghost.style.top=(d.y-d.off)+'px';
+  const tried=d.y<$('trySec').getBoundingClientRect().top+24,ol=tried?$('ranked'):$('todo');
+  const rows=[...ol.children].filter(x=>x!==d.li&&x!==d.gap);
+  const rowsIn=[...$('ranked').children].filter(x=>x!==d.li&&x!==d.gap).length;
+  const next=rows.find(x=>{const b=x.getBoundingClientRect();return d.y<b.top+b.height/2})||null;
+  let sib=d.gap.nextElementSibling;if(sib===d.li)sib=sib.nextElementSibling;
+  if(d.gap.parentNode!==ol||sib!==next)ol.insertBefore(d.gap,next);
+  $('none').hidden=tried||rowsIn>0;
+  d.tried=tried;d.next=next?.dataset.id;d.prev=rows[(next?rows.indexOf(next):rows.length)-1]?.dataset.id;
+  d.gap.textContent=tried?'Rank '+((next?rows.indexOf(next):rows.length)+1):'Yet to try';
+}
+function tick(){
+  if(!drag)return;
+  const top=130,bot=innerHeight-90,y=drag.y,v=y<top?-(top-y)/4:y>bot?(y-bot)/4:0;
+  if(v){scrollBy(0,Math.max(-28,Math.min(28,v)));place()}
+  drag.raf=requestAnimationFrame(tick);
+}
+function end(ok){
+  const d=drag;if(!d)return;cancelAnimationFrame(d.raf);
+  d.ghost.remove();d.gap.remove();d.li.classList.remove('src');document.body.classList.remove('drag');drag=null;
+  if(!ok)return render();
+  /* neighbours by id, so a filtered list still lands in the right spot */
+  const l=list(d.tried).filter(x=>x.id!==d.id);
+  let i=d.next?l.findIndex(x=>x.id===d.next):d.prev?l.findIndex(x=>x.id===d.prev)+1:0;
+  put(d.id,d.tried,i<0?l.length:i);
+}
+$('cat').addEventListener('pointerdown',start);
+addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.pid){drag.y=e.clientY;place()}});
+addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.pid)end(true)});
+addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pid)end(false)});
+$('cat').addEventListener('touchstart',e=>{if(e.target.closest('.grip'))e.preventDefault()},{passive:false});
+addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+$('cat').addEventListener('contextmenu',e=>{if(e.target.closest('.grip'))e.preventDefault()});
+$('cat').addEventListener('keydown',e=>{
+  const g=e.target.closest('.grip'),s=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!g||!s)return;e.preventDefault();
+  const id=g.closest('li').dataset.id,p=places.find(x=>x.id===id),l=list(p.tried),i=l.indexOf(p)+s;
+  if(p.tried&&i>=l.length)put(id,false,0);else if(!p.tried&&i<0)put(id,true,list(true).length);else if(i>=0&&i<l.length)put(id,p.tried,i);else return;
+  document.querySelector(`li[data-id="${CSS.escape(id)}"] .grip`)?.focus();
+});
+
+/* swipe right to remove, always confirmed */
+function ask(id){
+  const p=places.find(x=>x.id===id);if(!p)return;asking=id;
+  $('askTitle').textContent=`Remove ${p.name}?`;
+  $('askText').textContent=p.tried?'It will leave your ranking, and the places below it move up one.':'It will be taken off your yet to try list.';
+  $('ask').showModal();$('no').focus();
+}
+$('no').onclick=()=>$('ask').close();
+$('ask').onclick=e=>{if(e.target===$('ask'))$('ask').close()};
+$('ask').onclose=()=>{if(!$('ask').open)asking=null};
+$('yes').onclick=async()=>{
+  const id=asking,p=places.find(x=>x.id===id);$('ask').close();if(!p)return;
+  places=places.filter(x=>x.id!==id);render();toast(p.name+' removed');
+  try{await write(id,r=>r.delete())}catch(e){fail()}
+};
+const FAR=96;
+$('cat').addEventListener('pointerdown',e=>{
+  const li=e.target.closest('#cat li');
+  if(li&&!sw&&!drag&&!e.target.closest('.grip')&&!(e.button>0))sw={li,id:li.dataset.id,x:e.clientX,y:e.clientY,pid:e.pointerId,dx:0};
+});
+addEventListener('pointermove',e=>{
+  if(!sw||e.pointerId!==sw.pid)return;const dx=e.clientX-sw.x,dy=Math.abs(e.clientY-sw.y);
+  if(!sw.on){if(dy>12||dx<-12){sw=null;return}if(dx<12||dx<dy*1.5)return;sw.on=true;sw.li.classList.add('sw')}
+  sw.dx=Math.max(0,dx);sw.li.style.transform=`translateX(${sw.dx}px)`;sw.li.classList.toggle('go',sw.dx>FAR);
+});
+function swEnd(e,ok){
+  if(!sw||e.pointerId!==sw.pid)return;const s=sw;sw=null;if(!s.on)return;
+  swiped=Date.now();s.li.classList.add('back');s.li.style.transform='';
+  setTimeout(()=>{s.li.classList.remove('sw','go','back');render()},200);
+  if(ok&&s.dx>FAR)ask(s.id);
+}
+addEventListener('pointerup',e=>swEnd(e,true));addEventListener('pointercancel',e=>swEnd(e,false));
+
+/* add and edit */
+function open(m,val){
+  mode=m;const p=m.k==='place'&&places.find(x=>x.id===m.id),c=cats.find(x=>x.id===cur),n=places.filter(x=>x.cat===cur).length;
+  $('dt').textContent={add:'Add a place',addCat:'Add a food',place:'Edit place',cat:'Rename list'}[m.k];
+  $('nm').value=val??(p?p.name:m.k==='cat'?c.name:'');$('nm').placeholder=m.k==='addCat'?'Biryani, ramen, tacos…':'Name of the place';
+  $('save').textContent=m.k==='add'||m.k==='addCat'?'Add':'Save name';
+  $('move').hidden=!p;if(p)$('move').textContent=p.tried?'Move back to yet to try':'Add to the bottom of the ranking';
+  $('del').hidden=!(p||m.k==='cat'&&!n);$('del').textContent=p?'Remove from list':'Delete this empty list';
+  $('msg').hidden=true;$('dlg').showModal();if(m.k==='add'||m.k==='addCat')$('nm').focus();else $('close').focus();
+}
+const warn=t=>{$('msg').textContent=t;$('msg').hidden=false};
+$('plus').onclick=()=>{if(!loaded.cats||!loaded.places)return;open({k:cur?'add':'addCat'})};
+$('editCat').onclick=()=>open({k:'cat'});
+$('close').onclick=()=>$('dlg').close();
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('dlg').onclose=()=>{if(!$('dlg').open)mode=null};
+$('form').onsubmit=async e=>{
+  e.preventDefault();const v=$('nm').value.trim(),m=mode;if(!m)return;if(!v)return warn('Type a name first.');
+  const same=x=>x.name.toLowerCase()===v.toLowerCase();
+  if((m.k==='add'||m.k==='place')&&places.some(x=>x.cat===cur&&x.id!==m.id&&same(x)))return warn('That place is already in this list.');
+  if((m.k==='addCat'||m.k==='cat')&&cats.some(x=>same(x)&&(m.k==='addCat'||x.id!==cur)))return warn('You already have that food.');
+  $('dlg').close();
+  try{
+    if(m.k==='add'){
+      $('find').value='';const ref=db.collection('places').doc(),d={cat:cur,name:v,tried:false,pos:posAt(list(false),0)};
+      places.push({id:ref.id,...d});render();toast(v+' added to the top of yet to try');await ref.set(d);
+    }else if(m.k==='place'){const p=places.find(x=>x.id===m.id);if(!p)return;p.name=v;render();await write(m.id,r=>r.update({name:v}))}
+    else if(m.k==='cat')await db.doc('cats/'+cur).update({name:v});
+    else await db.collection('cats').doc().set({name:v,pos:cats.length?cats.at(-1).pos+1:0});
+  }catch(x){fail()}
+};
+$('move').onclick=()=>{const p=places.find(x=>x.id===mode?.id);$('dlg').close();if(p)put(p.id,!p.tried,p.tried?0:list(true).length)};
+$('del').onclick=async()=>{
+  const m=mode,b=$('del');if(m.k==='place'){$('dlg').close();return ask(m.id)}
+  if(!b.dataset.sure){b.dataset.sure=1;const t=b.textContent;b.textContent='Tap again to confirm';setTimeout(()=>{delete b.dataset.sure;if(b.textContent==='Tap again to confirm')b.textContent=t},3000);return}
+  delete b.dataset.sure;$('dlg').close();
+  try{const id=cur;location.hash='';await db.doc('cats/'+id).delete()}catch(x){fail()}
+};
+$('cat').addEventListener('click',e=>{const n=e.target.closest('.name');if(n&&Date.now()-swiped>400)open({k:'place',id:n.closest('li').dataset.id})});
+$('home').onclick=e=>{const t=e.target.closest('.tile');if(t)location.hash='list-'+t.dataset.c};
+$('back').onclick=()=>{location.hash=''};
+$('find').oninput=render;
+addEventListener('hashchange',()=>{if(drag)end(false);$('find').value='';if($('dlg').open)$('dlg').close();if($('ask').open)$('ask').close();if($('bk').open)$('bk').close();render();scrollTo(0,0)});
+
+/* data: kept in this browser's storage, one JSON object under KEY */
+const KEY='food-ranks-v1';
+const BURGERS=["Midwest Burgers", "Smash Club", "Holy Moly", "TAB", "Fat Smash", "California Burger Village", "Breads and Banter", "Brisket and Chops", "Al Dazz", "Smash Guys", "Guerilla Diner", "Howlers Truck", "Kried Food Truck, JP Nagar", "Neon Market", "Lavonne Cafe", "Beyondburger", "Gabbar Chai", "Cafe Here and Now", "Rasta Cafe", "The Only Place", "Cafe Noir", "Little White Kitchen", "Arlos", "Good Flippin Burgers", "Chilis", "Easybites", "Bigguys", "Nashville Fried Chicken", "Boss Burger", "Original Burger Co.", "Jethros", "The JukeBox", "Smokehouse Deli", "Smallys", "Simon", "The High Joint", "Sankys", "Chicking", "Socials", "Biggies", "Hole in the Wall", "Burgerama", "Freshmenu", "Plan B", "Buffalo Wild Wings", "Truffles", "Burger Seigneur", "Wendys", "Meat and Eat", "Five Star", "Burger King", "McD", "KFC", "Byg Brewski", "Louis", "Leon", "Mr Phillys", "Seoul Burgers and Shakes", "Hard Rock Cafe", "Between Your Buns", "Peppa Zzing", "Basco and Fry", "Krock Burger", "Backer and Charlie", "Burger Singh", "Cottage Loaf", "Sandos", "Once Upon a Flame", "Qwik Bytes, HSR", "Downtown Fast Food Join, Mysore", "Windmills", "Just Loaf", "Middle Room", "Chicbun", "Burgerman", "Krust", "Bunco", "The Burgery", "The Ramly Burger", "Smacznego", "Johnnydips"];
+const starter=()=>({cats:{burgers:{name:'Burgers',pos:0},pizza:{name:'Pizza',pos:1}},places:Object.fromEntries(BURGERS.map((name,i)=>['b'+(i+1),{cat:'burgers',name,tried:false,pos:i+1}]))});
+let store;
+function clean(d){
+  if(!d||typeof d.cats!=='object'||typeof d.places!=='object'||!d.cats||!d.places)return null;
+  const out={cats:{},places:{}},ok=x=>x&&typeof x.name==='string'&&x.name.trim()&&Number.isFinite(x.pos);
+  for(const[k,x]of Object.entries(d.cats))if(/^[\w-]+$/.test(k)&&ok(x))out.cats[k]={name:x.name,pos:x.pos};
+  for(const[k,x]of Object.entries(d.places))if(/^[\w-]+$/.test(k)&&ok(x)&&out.cats[x.cat])out.places[k]={cat:x.cat,name:x.name,tried:!!x.tried,pos:x.pos};
+  return Object.keys(out.cats).length?out:null;
+}
+function commit(next){localStorage.setItem(KEY,JSON.stringify(next));store=next;sync()}
+function sync(){
+  const rows=c=>Object.entries(store[c]).map(([id,d])=>({id,...d})).sort(byPos);
+  cats=rows('cats');raw=rows('places');if(!drag)places=raw.map(p=>({...p}));loaded={cats:1,places:1};render();
+}
+const docRef=(c,id)=>{const put=f=>{const n=structuredClone(store);f(n[c]);commit(n)};return{id,
+  set:async d=>put(t=>{t[id]=d}),update:async d=>put(t=>{if(t[id])Object.assign(t[id],d)}),delete:async()=>put(t=>{delete t[id]})}};
+db={doc:p=>docRef(...p.split('/')),collection:c=>({doc:()=>docRef(c,'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,8))})};
+
+/* backup */
+const say=t=>{$('bmsg').textContent=t};let sure=0;
+$('backup').onclick=()=>{say('');$('paste').value='';sure=0;$('restore').textContent='Restore';$('bk').showModal()};
+$('bkClose').onclick=()=>$('bk').close();
+$('copy').onclick=async()=>{const t=JSON.stringify(store);try{await navigator.clipboard.writeText(t);say('Copied. Now paste it into Notes.')}catch(e){$('paste').value=t;$('paste').select();say('Copy the text in the box and keep it in Notes.')}};
+$('paste').oninput=()=>{sure=0;$('restore').textContent='Restore'};
+$('restore').onclick=()=>{
+  let d=null;try{d=clean(JSON.parse($('paste').value.trim()))}catch(e){}
+  if(!d)return say('That isn’t a Food ranks backup. Paste the whole text you copied.');
+  if(!sure){sure=1;$('restore').textContent='Replace everything';return say(`This backup has ${Object.keys(d.places).length} places. Tap again to replace your lists.`)}
+  try{commit(d);$('bk').close();toast('Backup restored')}catch(e){say('Couldn’t save it. Your phone may be out of storage.')}
+};
+
+/* start */
+let saved=null,bad=false;
+try{saved=localStorage.getItem(KEY)}catch(e){bad=true}
+if(bad){$('state').textContent='This browser is blocking storage, so lists can’t be saved. Turn off private browsing and open the page again.'}
+else{
+  let d=null;if(saved)try{d=clean(JSON.parse(saved))}catch(e){}
+  if(saved&&!d)try{localStorage.setItem(KEY+'-damaged',saved)}catch(e){}
+  store=d||starter();sync();
+}
+const home=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+$('tip').hidden=home||navigator.standalone===undefined;
+navigator.storage?.persist?.().catch(()=>{});
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){const d=clean(JSON.parse(e.newValue));if(d){store=d;sync()}}});
+if('serviceWorker'in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{$('off').textContent='Offline use isn’t ready yet. Open the app again with internet.'});
+  navigator.serviceWorker.ready.then(()=>{$('off').textContent='Ready to use offline'});
+}else $('off').textContent='This browser can’t use the app offline.';
+}
+</script></body></html>
